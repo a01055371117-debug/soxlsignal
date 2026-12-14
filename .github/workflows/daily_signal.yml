@@ -2,7 +2,12 @@ name: Update SOXL Signal Daily
 
 on:
   schedule:
-    - cron: '40 10 * * 1-5'
+    # 월~금 23:30 KST (14:30 UTC)
+    - cron: '30 14 * * 1-5'
+    # 화~토 00:00~05:30 KST (15:00~20:30 UTC) 30분 간격
+    - cron: '*/30 15-20 * * 2-6'
+    # 화~토 06:00 KST (21:00 UTC) 장 마감 시점
+    - cron: '0 21 * * 2-6'
   workflow_dispatch:
 
 permissions:

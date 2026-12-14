@@ -1,0 +1,35 @@
+name: Update SOXL Signal Daily
+
+on:
+  schedule:
+    - cron: '40 10 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-signal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install yfinance pandas
+
+      - name: Run signal updater
+        run: python update_signal.py
+
+      - name: Commit and push updated signal_data.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Signal Bot"
+          git add signal_data.json
+          git commit -m "Update daily SOXL signal" || exit 0
+          git push

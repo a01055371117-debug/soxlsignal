@@ -1,0 +1,41 @@
+{
+  "stats": {
+    "year1": "59.7%",
+    "year12": "56.7%",
+    "live": "2/2"
+  },
+  "history": {
+    "2026-12-14": {
+      "signal": "REST",
+      "pnl": null,
+      "status": "대기"
+    }
+  },
+  "today": {
+    "date": "2026-12-14",
+    "date_label": "12월 14일 월요일 · 20:30 매수",
+    "signal": "REST",
+    "prob": 49,
+    "headline": "오늘 밤은 쉬어가요",
+    "subtext": "SOXL 오를 확률 49% · 방향이 애매해요",
+    "status": "확정 · 12:29 업데이트",
+    "factors": [
+      {
+        "name": "반도체 지수(SOXX) 전일 등락",
+        "value": "+3.89%"
+      },
+      {
+        "name": "나스닥100 선물(NQ=F)",
+        "value": "+0.43%"
+      },
+      {
+        "name": "SOXX 14일 RSI",
+        "value": "55.8"
+      },
+      {
+        "name": "VIX 변동성 지수",
+        "value": "23.25"
+      }
+    ]
+  }
+}

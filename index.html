@@ -2,519 +2,392 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#111318" />
-  <title>SOXL/SOXS 신호 대시보드</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOXL / SOXS Signal Dashboard</title>
   <style>
     :root {
-      --bg: #eef1f5;
-      --card: #ffffff;
-      --text: #14171f;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --soxl: #e11d48;
-      --soxs: #2563eb;
-      --green: #16a34a;
-      --pill-bg: #f3f4f6;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --up: #22c55e;
+      --down: #ef4444;
+      --warn: #f59e0b;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
+      line-height: 1.5;
     }
-    .app {
-      width: 100%;
-      max-width: 440px;
-      padding: 14px 12px 40px;
-    }
-    .topbar {
+    .container { max-width: 760px; margin: 0 auto; }
+    .header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 12px;
-      color: var(--muted);
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .btn-mini {
-      border: 1px solid #d1d5db;
-      background: #fff;
-      color: var(--text);
+    .title { font-size: 20px; font-weight: 700; margin: 0; }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent);
       font-weight: 600;
-      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .card {
       background: var(--card);
-      border-radius: 20px;
-      padding: 18px 16px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-      margin-bottom: 12px;
-    }
-    .date-line {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-    .headline {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin: 0 0 8px;
-    }
-    .subtext {
-      font-size: 14px;
-      color: #374151;
-      margin: 0 0 12px;
-      font-weight: 500;
-    }
-    .status-pill {
-      display: inline-block;
-      background: var(--pill-bg);
-      color: #4b5563;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-      margin-bottom: 18px;
-    }
-    .gauge-wrap {
-      margin: 6px 0 18px;
-    }
-    .gauge-bar {
-      position: relative;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #3b82f6 0%, #e5e7eb 50%, #f43f5e 100%);
-      margin: 14px 0 8px;
-    }
-    .gauge-knob {
-      position: absolute;
-      top: 50%;
-      left: 52%;
-      transform: translate(-50%, -50%);
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid #111827;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-      transition: left 0.25s ease;
-    }
-    .gauge-labels {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .lbl-soxs { color: var(--soxs); }
-    .lbl-mid { color: #374151; font-weight: 600; }
-    .lbl-soxl { color: var(--soxl); }
-
-    .basis-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-      cursor: pointer;
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-    .basis-body {
-      display: none;
-      margin-top: 10px;
-      font-size: 12.5px;
-      color: #4b5563;
-    }
-    .basis-body.open { display: block; }
-    .factor-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 5px 0;
-      border-bottom: 1px dashed #eef0f3;
-    }
-    .factor-row:last-child { border-bottom: none; }
-
-    .trust-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #f9fafb;
-      border: 1px solid #eef0f3;
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-top: 12px;
-    }
-    .dot-green {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--green);
-      flex-shrink: 0;
-    }
-    .trust-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      margin: 0 0 2px;
-    }
-    .trust-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .cal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
       margin-bottom: 14px;
     }
-    .cal-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin: 0;
-    }
-    .cal-month {
+    .grid .card { margin-bottom: 0; padding: 12px; }
+    .label { font-size: 12px; color: var(--muted); }
+    .value { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .up { color: var(--up); }
+    .down { color: var(--down); }
+    .warn { color: var(--warn); }
+    h2 { font-size: 16px; margin: 0 0 10px 0; }
+    .row {
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    input, select, button {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      padding: 8px 10px;
+    }
+    input, select {
+      background: var(--card-2);
+      color: var(--text);
+      flex: 1 1 120px;
+    }
+    button {
+      background: var(--accent);
+      color: #061322;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      font-weight: 600;
+    }
+    .pnl-item {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .pnl-item:last-child { border-bottom: none; }
+    .pnl-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .pnl-actions button { padding: 5px 9px; font-size: 12px; }
+    .sim-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 14px;
-      font-weight: 700;
     }
-    .cal-month button {
-      border: none;
-      background: transparent;
-      font-size: 15px;
-      color: #6b7280;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-    .dow-grid, .days-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-    .dow {
-      font-size: 11.5px;
-      color: var(--muted);
-      padding-bottom: 6px;
-      font-weight: 600;
-    }
-    .day-cell {
-      min-height: 68px;
-      border-radius: 12px;
-      padding: 6px 4px;
-      background: #fafafa;
-      border: 1.5px solid transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-    .day-cell.today {
-      border-color: #111827;
-      background: #ffffff;
-    }
-    .day-cell.empty {
-      background: transparent;
-      cursor: default;
-    }
-    .day-num {
-      font-size: 12px;
-      color: #4b5563;
-      font-weight: 600;
-    }
-    .sig-tag {
-      font-size: 10.5px;
-      font-weight: 800;
-    }
-    .sig-SOXL { color: var(--soxl); }
-    .sig-SOXS { color: var(--soxs); }
-    .sig-REST { color: #6b7280; font-weight: 600; }
-    .pnl-val {
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .pnl-pos { color: var(--soxl); }
-    .pnl-neg { color: var(--soxs); }
-    .pnl-none { color: #9ca3af; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <span id="syncStatus">데이터 확인 중...</span>
-      <button class="btn-mini" id="btnRefresh">새로고침</button>
+  <div class="container">
+    <div class="header">
+      <h1 class="title">SOXL / SOXS Signal Dashboard</h1>
+      <span id="updated-at" class="badge">데이터 로딩 중...</span>
     </div>
 
     <div class="card">
-      <div class="date-line" id="dateLabel">12월 14일 월요일 · 20:30 매수</div>
-      <h1 class="headline" id="headline">오늘 밤은 쉬어가요</h1>
-      <p class="subtext" id="subtext">SOXL 오를 확률 52% · 방향이 애매해요</p>
-      <div class="status-pill" id="statusPill">잠정 · 저녁 7시 40분쯤 확정돼요</div>
+      <div class="label">현재 시그널</div>
+      <div id="signal-banner" class="value warn">분석 중...</div>
+      <div id="signal-reason" class="sub">signal_data.json을 불러오는 중입니다.</div>
+    </div>
 
-      <div class="gauge-wrap">
-        <div class="gauge-bar">
-          <div class="gauge-knob" id="gaugeKnob"></div>
-        </div>
-        <div class="gauge-labels">
-          <span class="lbl-soxs">SOXS</span>
-          <span class="lbl-mid" id="gaugeMid">애매해요</span>
-          <span class="lbl-soxl">SOXL</span>
-        </div>
+    <div class="grid">
+      <div class="card">
+        <div class="label">SOXX</div>
+        <div id="soxx-val" class="value">-</div>
+        <div id="soxx-chg" class="sub">-</div>
       </div>
-
-      <div class="basis-header" id="basisToggle">
-        <span>판단 근거</span>
-        <span id="basisArrow">⌄</span>
+      <div class="card">
+        <div class="label">NQ=F (나스닥 선물)</div>
+        <div id="nq-val" class="value">-</div>
+        <div id="nq-chg" class="sub">-</div>
       </div>
-      <div class="basis-body" id="basisBody"></div>
-
-      <div class="trust-box">
-        <span class="dot-green"></span>
-        <div>
-          <p class="trust-title">이 신호, 믿을 만한 편</p>
-          <p class="trust-sub" id="trustStats">최근 1년 59.7% · 12년 56.7% 적중 · 실전 2/2</p>
-        </div>
+      <div class="card">
+        <div class="label">VIX</div>
+        <div id="vix-val" class="value">-</div>
+        <div id="vix-chg" class="sub">-</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="cal-head">
-        <h2 class="cal-title">달력</h2>
-        <div class="cal-month">
-          <button id="prevMonth" aria-label="이전 달">&lt;</button>
-          <span id="monthLabel">2026.12</span>
-          <button id="nextMonth" aria-label="다음 달">&gt;</button>
-        </div>
+      <h2>매매 시뮬레이션</h2>
+      <div class="row">
+        <input id="sim-capital" type="number" step="any" value="10000000" placeholder="투자금 (예: 10000000)" />
+        <input id="sim-pct" type="number" step="0.1" value="5" placeholder="예상 변동률 (%)" />
+        <button type="button" onclick="calcSimulation()">계산하기</button>
       </div>
-      <div class="dow-grid">
-        <div class="dow">월</div>
-        <div class="dow">화</div>
-        <div class="dow">수</div>
-        <div class="dow">목</div>
-        <div class="dow">금</div>
+      <div id="sim-result" class="sim-box">투자금과 변동률을 입력하고 계산하기를 누르세요.</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;">손익기록</h2>
+        <div id="pnl-total" class="badge">누적: 0</div>
       </div>
-      <div class="days-grid" id="daysGrid"></div>
+
+      <form id="pnl-form" class="row" onsubmit="handlePnlSubmit(event)">
+        <input id="pnl-date" type="date" required />
+        <select id="pnl-ticker">
+          <option value="SOXL">SOXL</option>
+          <option value="SOXS">SOXS</option>
+          <option value="SOXX">SOXX</option>
+        </select>
+        <input id="pnl-amount" type="number" step="any" placeholder="손익 (예: 150000 또는 -80000)" required />
+        <input id="pnl-memo" type="text" placeholder="메모 (선택)" />
+        <button type="submit">기록 추가</button>
+      </form>
+
+      <div id="pnl-list"></div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_DB = {
-      stats: { year1: "59.7%", year12: "56.7%", live: "2/2" },
-      today: {
-        date: "2026-12-14",
-        date_label: "12월 14일 월요일 · 20:30 매수",
-        signal: "REST",
-        prob: 52,
-        headline: "오늘 밤은 쉬어가요",
-        subtext: "SOXL 오를 확률 52% · 방향이 애매해요",
-        status: "잠정 · 저녁 7시 40분쯤 확정돼요",
-        factors: [
-          { name: "반도체 지수(SOXX) 전일 등락", value: "대기 중" },
-          { name: "나스닥100 선물(NQ=F)", value: "대기 중" },
-          { name: "SOXX 14일 RSI", value: "대기 중" },
-          { name: "VIX 변동성 지수", value: "대기 중" }
-        ]
-      },
-      history: {
-        "2026-12-01": { signal: "SOXL", pnl: 52, status: "완료" },
-        "2026-12-02": { signal: "SOXS", pnl: -13, status: "완료" },
-        "2026-12-03": { signal: "SOXL", pnl: 201, status: "완료" },
-        "2026-12-04": { signal: "SOXS", pnl: 115, status: "완료" },
-        "2026-12-07": { signal: "REST", pnl: null, status: "쉼" },
-        "2026-12-08": { signal: "REST", pnl: null, status: "쉼" },
-        "2026-12-09": { signal: "REST", pnl: null, status: "쉼" },
-        "2026-12-10": { signal: "SOXS", pnl: 179, status: "완료" },
-        "2026-12-11": { signal: "SOXL", pnl: 130, status: "완료" },
-        "2026-12-14": { signal: "REST", pnl: null, status: "대기" }
-      }
-    };
+    const PNL_STORAGE_KEY = 'soxl_pnl_records_v1';
 
-    let db = DEFAULT_DB;
-    let currentYear = 2026;
-    let currentMonth = 12;
-
-    function renderSignal(item, isToday = true) {
-      document.getElementById("dateLabel").textContent = item.date_label;
-      document.getElementById("headline").textContent = item.headline;
-      document.getElementById("subtext").textContent = item.subtext;
-      document.getElementById("statusPill").textContent = item.status;
-
-      const prob = Math.max(0, Math.min(100, Number(item.prob ?? 50)));
-      document.getElementById("gaugeKnob").style.left = prob + "%";
-
-      const midEl = document.getElementById("gaugeMid");
-      if (prob >= 55) {
-        midEl.textContent = `SOXL 우위 (${prob}%)`;
-      } else if (prob <= 45) {
-        midEl.textContent = `SOXS 우위 (${prob}%)`;
-      } else {
-        midEl.textContent = "애매해요";
-      }
-
-      const basisBody = document.getElementById("basisBody");
-      const factors = item.factors || db.today.factors || [];
-      basisBody.innerHTML = factors
-        .map(f => `<div class="factor-row"><span>${f.name}</span><strong>${f.value}</strong></div>`)
-        .join("");
-
-      const st = db.stats || DEFAULT_DB.stats;
-      document.getElementById("trustStats").textContent =
-        `최근 1년 ${st.year1} · 12년 ${st.year12} 적중 · 실전 ${st.live}`;
+    function fmtNum(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+      return Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
     }
 
-    function renderCalendar() {
-      document.getElementById("monthLabel").textContent =
-        `${currentYear}.${String(currentMonth).padStart(2, "0")}`;
-
-      const grid = document.getElementById("daysGrid");
-      grid.innerHTML = "";
-
-      const firstDay = new Date(currentYear, currentMonth - 1, 1);
-      const lastDate = new Date(currentYear, currentMonth, 0).getDate();
-
-      const jsDay = firstDay.getDay();
-      let leadingBlanks = 0;
-      if (jsDay >= 1 && jsDay <= 5) {
-        leadingBlanks = jsDay - 1;
-      }
-
-      for (let i = 0; i < leadingBlanks; i++) {
-        const blank = document.createElement("div");
-        blank.className = "day-cell empty";
-        grid.appendChild(blank);
-      }
-
-      const todayStr = db.today?.date || "";
-
-      for (let d = 1; d <= lastDate; d++) {
-        const dt = new Date(currentYear, currentMonth - 1, d);
-        const dow = dt.getDay();
-        if (dow === 0 || dow === 6) continue;
-
-        const iso = `${currentYear}-${String(currentMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const rec = db.history?.[iso];
-
-        const cell = document.createElement("div");
-        cell.className = "day-cell" + (iso === todayStr ? " today" : "");
-
-        const numEl = document.createElement("span");
-        numEl.className = "day-num";
-        numEl.textContent = d;
-        cell.appendChild(numEl);
-
-        if (rec) {
-          const sigEl = document.createElement("span");
-          const sigClass = rec.signal === "SOXL" ? "sig-SOXL" : rec.signal === "SOXS" ? "sig-SOXS" : "sig-REST";
-          sigEl.className = `sig-tag ${sigClass}`;
-          sigEl.textContent = rec.signal === "REST" ? "쉼" : rec.signal;
-          cell.appendChild(sigEl);
-
-          const pnlEl = document.createElement("span");
-          if (rec.pnl === null || rec.pnl === undefined) {
-            pnlEl.className = "pnl-val pnl-none";
-            pnlEl.textContent = rec.status === "대기" ? "대기" : "-";
-          } else if (rec.pnl > 0) {
-            pnlEl.className = "pnl-val pnl-pos";
-            pnlEl.textContent = `+${rec.pnl}`;
-          } else {
-            pnlEl.className = "pnl-val pnl-neg";
-            pnlEl.textContent = `${rec.pnl}`;
-          }
-          cell.appendChild(pnlEl);
-
-          cell.addEventListener("click", () => {
-            if (iso === todayStr) {
-              renderSignal(db.today, true);
-            } else {
-              const sigText = rec.signal === "REST" ? "관망(쉼)" : `${rec.signal} 신호`;
-              const pnlText = rec.pnl == null ? "기록 없음" : `${rec.pnl > 0 ? "+" : ""}${rec.pnl}`;
-              renderSignal({
-                date_label: `${currentMonth}월 ${d}일 · 과거 기록`,
-                headline: `${sigText} · ${rec.status || "기록"}`,
-                subtext: `손익 기록: ${pnlText}`,
-                prob: rec.signal === "SOXL" ? 70 : rec.signal === "SOXS" ? 30 : 50,
-                status: "과거 일자 조회",
-                factors: [
-                  { name: "신호 구분", value: rec.signal },
-                  { name: "상태", value: rec.status || "-" },
-                  { name: "기록 값", value: pnlText }
-                ]
-              }, false);
-            }
-          });
-        } else {
-          const emptySub = document.createElement("span");
-          emptySub.className = "pnl-val pnl-none";
-          emptySub.textContent = "";
-          cell.appendChild(emptySub);
-        }
-
-        grid.appendChild(cell);
-      }
+    function fmtPct(v) {
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+      const n = Number(v);
+      const sign = n > 0 ? '+' : '';
+      const cls = n > 0 ? 'up' : n < 0 ? 'down' : '';
+      return `<span class="${cls}">${sign}${n.toFixed(2)}%</span>`;
     }
 
-    async function loadLiveData() {
-      const statusEl = document.getElementById("syncStatus");
+    async function loadSignalData() {
       try {
-        const res = await fetch(`./signal_data.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("JSON not found");
-        const json = await res.json();
-        db = {
-          ...DEFAULT_DB,
-          ...json,
-          stats: { ...DEFAULT_DB.stats, ...(json.stats || {}) },
-          history: { ...DEFAULT_DB.history, ...(json.history || {}) }
-        };
-        if (db.today?.date) {
-          const parts = db.today.date.split("-");
-          if (parts.length === 3) {
-            currentYear = Number(parts[0]);
-            currentMonth = Number(parts[1]);
-          }
+        const res = await fetch('./signal_data.json?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        const updatedEl = document.getElementById('updated-at');
+        updatedEl.textContent = data.updated_at ? `업데이트: ${data.updated_at}` : '데이터 연동됨';
+
+        const bannerEl = document.getElementById('signal-banner');
+        const reasonEl = document.getElementById('signal-reason');
+        const sig = data.signal || data.status || '관망 (HOLD)';
+        bannerEl.textContent = sig;
+        bannerEl.className = 'value ' + (
+          String(sig).includes('SOXL') || String(sig).includes('매수') || String(sig).includes('롱')
+            ? 'up'
+            : String(sig).includes('SOXS') || String(sig).includes('숏') || String(sig).includes('주의')
+            ? 'down'
+            : 'warn'
+        );
+        reasonEl.textContent = data.reason || data.summary || '일일 자동 수집 지표 기준 시그널입니다.';
+
+        const m = data.indicators || data.metrics || data;
+        if (m.SOXX || m.soxx) {
+          const s = m.SOXX || m.soxx;
+          document.getElementById('soxx-val').textContent = fmtNum(s.price ?? s.close ?? s);
+          document.getElementById('soxx-chg').innerHTML = fmtPct(s.change_pct ?? s.pct ?? 0);
         }
-        statusEl.textContent = `실시간 JSON 연동됨 (${db.today?.date || "최신"})`;
-      } catch (e) {
-        statusEl.textContent = "로컬 기본 데이터 모드 (GitHub 연동 전)";
+        if (m['NQ=F'] || m.nq || m.NQ) {
+          const n = m['NQ=F'] || m.nq || m.NQ;
+          document.getElementById('nq-val').textContent = fmtNum(n.price ?? n.close ?? n);
+          document.getElementById('nq-chg').innerHTML = fmtPct(n.change_pct ?? n.pct ?? 0);
+        }
+        if (m.VIX || m.vix) {
+          const v = m.VIX || m.vix;
+          document.getElementById('vix-val').textContent = fmtNum(v.price ?? v.close ?? v);
+          document.getElementById('vix-chg').innerHTML = fmtPct(v.change_pct ?? v.pct ?? 0);
+        }
+      } catch (err) {
+        document.getElementById('updated-at').textContent = '신호 파일 대기중';
+        document.getElementById('signal-banner').textContent = 'signal_data.json 확인 필요';
+        document.getElementById('signal-reason').textContent = '워크플로우 실행 후 signal_data.json이 생성되면 자동 반영됩니다.';
       }
-      renderSignal(db.today, true);
-      renderCalendar();
     }
 
-    document.getElementById("basisToggle").addEventListener("click", () => {
-      const body = document.getElementById("basisBody");
-      const arrow = document.getElementById("basisArrow");
-      const isOpen = body.classList.toggle("open");
-      arrow.textContent = isOpen ? "⌃" : "⌄";
+    function calcSimulation() {
+      const cap = Number(document.getElementById('sim-capital').value || 0);
+      const pct = Number(document.getElementById('sim-pct').value || 0);
+      const diff = cap * (pct / 100);
+      const total = cap + diff;
+      const sign = diff > 0 ? '+' : '';
+      const cls = diff > 0 ? 'up' : diff < 0 ? 'down' : '';
+      document.getElementById('sim-result').innerHTML =
+        `예상 손익: <strong class="${cls}">${sign}${Math.round(diff).toLocaleString()}</strong> · 예상 평가금: <strong>${Math.round(total).toLocaleString()}</strong>`;
+    }
+
+    function loadPnlRecords() {
+      try {
+        const raw = localStorage.getItem(PNL_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function savePnlRecords(records) {
+      localStorage.setItem(PNL_STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function handlePnlSubmit(e) {
+      e.preventDefault();
+      const date = document.getElementById('pnl-date').value;
+      const ticker = document.getElementById('pnl-ticker').value;
+      const pnl = Number(document.getElementById('pnl-amount').value);
+      const memo = document.getElementById('pnl-memo').value.trim();
+
+      if (!date || Number.isNaN(pnl)) return;
+
+      const records = loadPnlRecords();
+      records.unshift({
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        date,
+        ticker,
+        pnl,
+        memo
+      });
+      savePnlRecords(records);
+      document.getElementById('pnl-amount').value = '';
+      document.getElementById('pnl-memo').value = '';
+      renderPnlRecords();
+    }
+
+    function editPnlItem(id) {
+      const records = loadPnlRecords();
+      const target = records.find((item) => item.id === id);
+      if (!target) return;
+
+      const nextDate = prompt('날짜를 수정하세요 (YYYY-MM-DD):', target.date);
+      if (nextDate === null) return;
+
+      const nextTicker = prompt('종목을 수정하세요 (SOXL, SOXS, SOXX):', target.ticker || 'SOXL');
+      if (nextTicker === null) return;
+
+      const nextPnlRaw = prompt('손익 금액을 숫자로 입력하세요:', String(target.pnl));
+      if (nextPnlRaw === null) return;
+
+      const nextPnl = Number(String(nextPnlRaw).replace(/,/g, ''));
+      if (Number.isNaN(nextPnl)) {
+        alert('올바른 숫자를 입력해 주세요.');
+        return;
+      }
+
+      const nextMemo = prompt('메모를 수정하세요:', target.memo || '');
+      if (nextMemo === null) return;
+
+      target.date = nextDate.trim() || target.date;
+      target.ticker = (nextTicker.trim() || 'SOXL').toUpperCase();
+      target.pnl = nextPnl;
+      target.memo = nextMemo.trim();
+
+      savePnlRecords(records);
+      renderPnlRecords();
+    }
+
+    function deletePnlItem(id) {
+      if (!confirm('이 손익기록을 삭제할까요?')) return;
+      const records = loadPnlRecords().filter((item) => item.id !== id);
+      savePnlRecords(records);
+      renderPnlRecords();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderPnlRecords() {
+      const listEl = document.getElementById('pnl-list');
+      const totalEl = document.getElementById('pnl-total');
+      const records = loadPnlRecords();
+      const total = records.reduce((sum, item) => sum + Number(item.pnl || 0), 0);
+
+      if (totalEl) {
+        const sign = total > 0 ? '+' : '';
+        totalEl.textContent = `누적: ${sign}${total.toLocaleString()}`;
+      }
+
+      if (!records.length) {
+        listEl.innerHTML = '<div class="sub" style="padding:8px 0;">저장된 손익기록이 없습니다.</div>';
+        return;
+      }
+
+      listEl.innerHTML = records
+        .map((item) => {
+          const n = Number(item.pnl || 0);
+          const sign = n > 0 ? '+' : '';
+          const cls = n > 0 ? 'up' : n < 0 ? 'down' : '';
+          return `
+            <div class="pnl-item">
+              <div>
+                <div>
+                  <strong>${escapeHtml(item.date)}</strong> ·
+                  <span>${escapeHtml(item.ticker)}</span> ·
+                  <strong class="${cls}">${sign}${n.toLocaleString()}</strong>
+                </div>
+                ${item.memo ? `<div class="sub">${escapeHtml(item.memo)}</div>` : ''}
+              </div>
+              <div class="pnl-actions">
+                <button type="button" class="secondary" onclick="editPnlItem('${item.id}')">수정</button>
+                <button type="button" class="danger" onclick="deletePnlItem('${item.id}')">삭제</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('pnl-date').value = new Date().toISOString().slice(0, 10);
+      loadSignalData();
+      calcSimulation();
+      renderPnlRecords();
     });
-
-    document.getElementById("prevMonth").addEventListener("click", () => {
-      currentMonth -= 1;
-      if (currentMonth < 1) { currentMonth = 12; currentYear -= 1; }
-      renderCalendar();
-    });
-
-    document.getElementById("nextMonth").addEventListener("click", () => {
-      currentMonth += 1;
-      if (currentMonth > 12) { currentMonth = 1; currentYear += 1; }
-      renderCalendar();
-    });
-
-    document.getElementById("btnRefresh").addEventListener("click", loadLiveData);
-
-    loadLiveData();
   </script>
 </body>
 </html>

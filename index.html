@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#111318" />
+  <title>SOXL/SOXS 신호 대시보드</title>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --card: #ffffff;
+      --text: #14171f;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --soxl: #e11d48;
+      --soxs: #2563eb;
+      --green: #16a34a;
+      --pill-bg: #f3f4f6;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      padding: 14px 12px 40px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .btn-mini {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      margin-bottom: 12px;
+    }
+    .date-line {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .headline {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+    .subtext {
+      font-size: 14px;
+      color: #374151;
+      margin: 0 0 12px;
+      font-weight: 500;
+    }
+    .status-pill {
+      display: inline-block;
+      background: var(--pill-bg);
+      color: #4b5563;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+    .gauge-wrap {
+      margin: 6px 0 18px;
+    }
+    .gauge-bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6 0%, #e5e7eb 50%, #f43f5e 100%);
+      margin: 14px 0 8px;
+    }
+    .gauge-knob {
+      position: absolute;
+      top: 50%;
+      left: 52%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #111827;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: left 0.25s ease;
+    }
+    .gauge-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .lbl-soxs { color: var(--soxs); }
+    .lbl-mid { color: #374151; font-weight: 600; }
+    .lbl-soxl { color: var(--soxl); }
+
+    .basis-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .basis-body {
+      display: none;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #4b5563;
+    }
+    .basis-body.open { display: block; }
+    .factor-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed #eef0f3;
+    }
+    .factor-row:last-child { border-bottom: none; }
+
+    .trust-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f9fafb;
+      border: 1px solid #eef0f3;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .dot-green {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+    .trust-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+    .trust-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .cal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .cal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .cal-month {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .cal-month button {
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      color: #6b7280;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .dow-grid, .days-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .dow {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-bottom: 6px;
+      font-weight: 600;
+    }
+    .day-cell {
+      min-height: 68px;
+      border-radius: 12px;
+      padding: 6px 4px;
+      background: #fafafa;
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .day-cell.today {
+      border-color: #111827;
+      background: #ffffff;
+    }
+    .day-cell.empty {
+      background: transparent;
+      cursor: default;
+    }
+    .day-num {
+      font-size: 12px;
+      color: #4b5563;
+      font-weight: 600;
+    }
+    .sig-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .sig-SOXL { color: var(--soxl); }
+    .sig-SOXS { color: var(--soxs); }
+    .sig-REST { color: #6b7280; font-weight: 600; }
+    .pnl-val {
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pnl-pos { color: var(--soxl); }
+    .pnl-neg { color: var(--soxs); }
+    .pnl-none { color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <span id="syncStatus">데이터 확인 중...</span>
+      <button class="btn-mini" id="btnRefresh">새로고침</button>
+    </div>
+
+    <div class="card">
+      <div class="date-line" id="dateLabel">12월 14일 월요일 · 20:30 매수</div>
+      <h1 class="headline" id="headline">오늘 밤은 쉬어가요</h1>
+      <p class="subtext" id="subtext">SOXL 오를 확률 52% · 방향이 애매해요</p>
+      <div class="status-pill" id="statusPill">잠정 · 저녁 7시 40분쯤 확정돼요</div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-bar">
+          <div class="gauge-knob" id="gaugeKnob"></div>
+        </div>
+        <div class="gauge-labels">
+          <span class="lbl-soxs">SOXS</span>
+          <span class="lbl-mid" id="gaugeMid">애매해요</span>
+          <span class="lbl-soxl">SOXL</span>
+        </div>
+      </div>
+
+      <div class="basis-header" id="basisToggle">
+        <span>판단 근거</span>
+        <span id="basisArrow">⌄</span>
+      </div>
+      <div class="basis-body" id="basisBody"></div>
+
+      <div class="trust-box">
+        <span class="dot-green"></span>
+        <div>
+          <p class="trust-title">이 신호, 믿을 만한 편</p>
+          <p class="trust-sub" id="trustStats">최근 1년 59.7% · 12년 56.7% 적중 · 실전 2/2</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cal-head">
+        <h2 class="cal-title">달력</h2>
+        <div class="cal-month">
+          <button id="prevMonth" aria-label="이전 달">&lt;</button>
+          <span id="monthLabel">2026.12</span>
+          <button id="nextMonth" aria-label="다음 달">&gt;</button>
+        </div>
+      </div>
+      <div class="dow-grid">
+        <div class="dow">월</div>
+        <div class="dow">화</div>
+        <div class="dow">수</div>
+        <div class="dow">목</div>
+        <div class="dow">금</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_DB = {
+      stats: { year1: "59.7%", year12: "56.7%", live: "2/2" },
+      today: {
+        date: "2026-12-14",
+        date_label: "12월 14일 월요일 · 20:30 매수",
+        signal: "REST",
+        prob: 52,
+        headline: "오늘 밤은 쉬어가요",
+        subtext: "SOXL 오를 확률 52% · 방향이 애매해요",
+        status: "잠정 · 저녁 7시 40분쯤 확정돼요",
+        factors: [
+          { name: "반도체 지수(SOXX) 전일 등락", value: "대기 중" },
+          { name: "나스닥100 선물(NQ=F)", value: "대기 중" },
+          { name: "SOXX 14일 RSI", value: "대기 중" },
+          { name: "VIX 변동성 지수", value: "대기 중" }
+        ]
+      },
+      history: {
+        "2026-12-01": { signal: "SOXL", pnl: 52, status: "완료" },
+        "2026-12-02": { signal: "SOXS", pnl: -13, status: "완료" },
+        "2026-12-03": { signal: "SOXL", pnl: 201, status: "완료" },
+        "2026-12-04": { signal: "SOXS", pnl: 115, status: "완료" },
+        "2026-12-07": { signal: "REST", pnl: null, status: "쉼" },
+        "2026-12-08": { signal: "REST", pnl: null, status: "쉼" },
+        "2026-12-09": { signal: "REST", pnl: null, status: "쉼" },
+        "2026-12-10": { signal: "SOXS", pnl: 179, status: "완료" },
+        "2026-12-11": { signal: "SOXL", pnl: 130, status: "완료" },
+        "2026-12-14": { signal: "REST", pnl: null, status: "대기" }
+      }
+    };
+
+    let db = DEFAULT_DB;
+    let currentYear = 2026;
+    let currentMonth = 12;
+
+    function renderSignal(item, isToday = true) {
+      document.getElementById("dateLabel").textContent = item.date_label;
+      document.getElementById("headline").textContent = item.headline;
+      document.getElementById("subtext").textContent = item.subtext;
+      document.getElementById("statusPill").textContent = item.status;
+
+      const prob = Math.max(0, Math.min(100, Number(item.prob ?? 50)));
+      document.getElementById("gaugeKnob").style.left = prob + "%";
+
+      const midEl = document.getElementById("gaugeMid");
+      if (prob >= 55) {
+        midEl.textContent = `SOXL 우위 (${prob}%)`;
+      } else if (prob <= 45) {
+        midEl.textContent = `SOXS 우위 (${prob}%)`;
+      } else {
+        midEl.textContent = "애매해요";
+      }
+
+      const basisBody = document.getElementById("basisBody");
+      const factors = item.factors || db.today.factors || [];
+      basisBody.innerHTML = factors
+        .map(f => `<div class="factor-row"><span>${f.name}</span><strong>${f.value}</strong></div>`)
+        .join("");
+
+      const st = db.stats || DEFAULT_DB.stats;
+      document.getElementById("trustStats").textContent =
+        `최근 1년 ${st.year1} · 12년 ${st.year12} 적중 · 실전 ${st.live}`;
+    }
+
+    function renderCalendar() {
+      document.getElementById("monthLabel").textContent =
+        `${currentYear}.${String(currentMonth).padStart(2, "0")}`;
+
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+
+      const firstDay = new Date(currentYear, currentMonth - 1, 1);
+      const lastDate = new Date(currentYear, currentMonth, 0).getDate();
+
+      const jsDay = firstDay.getDay();
+      let leadingBlanks = 0;
+      if (jsDay >= 1 && jsDay <= 5) {
+        leadingBlanks = jsDay - 1;
+      }
+
+      for (let i = 0; i < leadingBlanks; i++) {
+        const blank = document.createElement("div");
+        blank.className = "day-cell empty";
+        grid.appendChild(blank);
+      }
+
+      const todayStr = db.today?.date || "";
+
+      for (let d = 1; d <= lastDate; d++) {
+        const dt = new Date(currentYear, currentMonth - 1, d);
+        const dow = dt.getDay();
+        if (dow === 0 || dow === 6) continue;
+
+        const iso = `${currentYear}-${String(currentMonth).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const rec = db.history?.[iso];
+
+        const cell = document.createElement("div");
+        cell.className = "day-cell" + (iso === todayStr ? " today" : "");
+
+        const numEl = document.createElement("span");
+        numEl.className = "day-num";
+        numEl.textContent = d;
+        cell.appendChild(numEl);
+
+        if (rec) {
+          const sigEl = document.createElement("span");
+          const sigClass = rec.signal === "SOXL" ? "sig-SOXL" : rec.signal === "SOXS" ? "sig-SOXS" : "sig-REST";
+          sigEl.className = `sig-tag ${sigClass}`;
+          sigEl.textContent = rec.signal === "REST" ? "쉼" : rec.signal;
+          cell.appendChild(sigEl);
+
+          const pnlEl = document.createElement("span");
+          if (rec.pnl === null || rec.pnl === undefined) {
+            pnlEl.className = "pnl-val pnl-none";
+            pnlEl.textContent = rec.status === "대기" ? "대기" : "-";
+          } else if (rec.pnl > 0) {
+            pnlEl.className = "pnl-val pnl-pos";
+            pnlEl.textContent = `+${rec.pnl}`;
+          } else {
+            pnlEl.className = "pnl-val pnl-neg";
+            pnlEl.textContent = `${rec.pnl}`;
+          }
+          cell.appendChild(pnlEl);
+
+          cell.addEventListener("click", () => {
+            if (iso === todayStr) {
+              renderSignal(db.today, true);
+            } else {
+              const sigText = rec.signal === "REST" ? "관망(쉼)" : `${rec.signal} 신호`;
+              const pnlText = rec.pnl == null ? "기록 없음" : `${rec.pnl > 0 ? "+" : ""}${rec.pnl}`;
+              renderSignal({
+                date_label: `${currentMonth}월 ${d}일 · 과거 기록`,
+                headline: `${sigText} · ${rec.status || "기록"}`,
+                subtext: `손익 기록: ${pnlText}`,
+                prob: rec.signal === "SOXL" ? 70 : rec.signal === "SOXS" ? 30 : 50,
+                status: "과거 일자 조회",
+                factors: [
+                  { name: "신호 구분", value: rec.signal },
+                  { name: "상태", value: rec.status || "-" },
+                  { name: "기록 값", value: pnlText }
+                ]
+              }, false);
+            }
+          });
+        } else {
+          const emptySub = document.createElement("span");
+          emptySub.className = "pnl-val pnl-none";
+          emptySub.textContent = "";
+          cell.appendChild(emptySub);
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    async function loadLiveData() {
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        const res = await fetch(`./signal_data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("JSON not found");
+        const json = await res.json();
+        db = {
+          ...DEFAULT_DB,
+          ...json,
+          stats: { ...DEFAULT_DB.stats, ...(json.stats || {}) },
+          history: { ...DEFAULT_DB.history, ...(json.history || {}) }
+        };
+        if (db.today?.date) {
+          const parts = db.today.date.split("-");
+          if (parts.length === 3) {
+            currentYear = Number(parts[0]);
+            currentMonth = Number(parts[1]);
+          }
+        }
+        statusEl.textContent = `실시간 JSON 연동됨 (${db.today?.date || "최신"})`;
+      } catch (e) {
+        statusEl.textContent = "로컬 기본 데이터 모드 (GitHub 연동 전)";
+      }
+      renderSignal(db.today, true);
+      renderCalendar();
+    }
+
+    document.getElementById("basisToggle").addEventListener("click", () => {
+      const body = document.getElementById("basisBody");
+      const arrow = document.getElementById("basisArrow");
+      const isOpen = body.classList.toggle("open");
+      arrow.textContent = isOpen ? "⌃" : "⌄";
+    });
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      currentMonth -= 1;
+      if (currentMonth < 1) { currentMonth = 12; currentYear -= 1; }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      currentMonth += 1;
+      if (currentMonth > 12) { currentMonth = 1; currentYear += 1; }
+      renderCalendar();
+    });
+
+    document.getElementById("btnRefresh").addEventListener("click", loadLiveData);
+
+    loadLiveData();
+  </script>
+</body>
+</html>

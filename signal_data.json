@@ -24,32 +24,37 @@
       "signal": "SOXL",
       "pnl": null,
       "status": "진입"
+    },
+    "2026-12-18": {
+      "signal": "SOXL",
+      "pnl": 0,
+      "status": "진입"
     }
   },
   "today": {
-    "date": "2026-12-17",
-    "date_label": "12월 17일 목요일 · 20:30 매수",
+    "date": "2026-12-18",
+    "date_label": "12월 18일 금요일 · 20:30 매수",
     "signal": "SOXL",
-    "prob": 62,
+    "prob": 58,
     "headline": "오늘은 반도체 롱 공략",
-    "subtext": "SOXL 오를 확률 62% · 상승 우위예요",
-    "status": "확정 · 06:30 업데이트",
+    "subtext": "SOXL 오를 확률 58% · 상승 우위예요",
+    "status": "확정 · 00:12 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",
-        "value": "+0.00%"
+        "value": "+6.28%"
       },
       {
         "name": "나스닥100 선물(NQ=F)",
-        "value": "+3.01%"
+        "value": "+4.09%"
       },
       {
         "name": "SOXX 14일 RSI",
-        "value": "50.0"
+        "value": "57.7"
       },
       {
         "name": "VIX 변동성 지수",
-        "value": "23.77"
+        "value": "21.46"
       }
     ]
   }

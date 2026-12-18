@@ -43,23 +43,23 @@
     "prob": 62,
     "headline": "오늘은 반도체 롱 공략",
     "subtext": "SOXL 오를 확률 62% · 상승 우위예요",
-    "status": "확정 · 02:00 업데이트",
+    "status": "확정 · 02:32 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",
-        "value": "-0.80%"
+        "value": "-0.51%"
       },
       {
         "name": "나스닥100 선물(NQ=F)",
-        "value": "+2.40%"
+        "value": "+2.53%"
       },
       {
         "name": "SOXX 14일 RSI",
-        "value": "56.5"
+        "value": "56.8"
       },
       {
         "name": "VIX 변동성 지수",
-        "value": "18.04"
+        "value": "17.90"
       }
     ]
   }

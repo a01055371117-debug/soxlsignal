@@ -65,10 +65,10 @@
     "date": "2026-12-25",
     "date_label": "12월 25일 금요일 · 20:30 매수",
     "signal": "REST",
-    "prob": 53,
+    "prob": 50,
     "headline": "오늘 밤은 쉬어가요",
-    "subtext": "SOXL 오를 확률 53% · 방향이 애매해요",
-    "status": "확정 · 06:04 업데이트",
+    "subtext": "SOXL 오를 확률 50% · 방향이 애매해요",
+    "status": "확정 · 06:28 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",
@@ -76,7 +76,7 @@
       },
       {
         "name": "나스닥100 선물(NQ=F)",
-        "value": "+0.46%"
+        "value": "+0.00%"
       },
       {
         "name": "SOXX 14일 RSI",

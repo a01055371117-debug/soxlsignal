@@ -64,16 +64,21 @@
       "signal": "REST",
       "pnl": null,
       "status": "대기"
+    },
+    "2026-12-27": {
+      "signal": "REST",
+      "pnl": null,
+      "status": "대기"
     }
   },
   "today": {
-    "date": "2026-12-26",
-    "date_label": "12월 26일 토요일 · 20:30 매수",
+    "date": "2026-12-27",
+    "date_label": "12월 27일 일요일 · 20:30 매수",
     "signal": "REST",
     "prob": 53,
     "headline": "오늘 밤은 쉬어가요",
     "subtext": "SOXL 오를 확률 53% · 방향이 애매해요",
-    "status": "확정 · 06:29 업데이트",
+    "status": "확정 · 00:22 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",

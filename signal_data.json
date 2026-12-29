@@ -76,35 +76,35 @@
       "status": "진입"
     },
     "2026-12-30": {
-      "signal": "SOXS",
+      "signal": "REST",
       "pnl": null,
-      "status": "진입"
+      "status": "대기"
     }
   },
   "today": {
     "date": "2026-12-30",
     "date_label": "12월 30일 수요일 · 20:30 매수",
-    "signal": "SOXS",
-    "prob": 45,
-    "headline": "오늘은 인버스 숏 공략",
-    "subtext": "SOXL 오를 확률 45% · 하락 압력이 커요",
-    "status": "확정 · 04:40 업데이트",
+    "signal": "REST",
+    "prob": 46,
+    "headline": "오늘 밤은 쉬어가요",
+    "subtext": "SOXL 오를 확률 46% · 방향이 애매해요",
+    "status": "확정 · 05:32 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",
-        "value": "-1.98%"
+        "value": "-1.79%"
       },
       {
         "name": "나스닥100 선물(NQ=F)",
-        "value": "-0.76%"
+        "value": "-0.60%"
       },
       {
         "name": "SOXX 14일 RSI",
-        "value": "57.8"
+        "value": "58.1"
       },
       {
         "name": "VIX 변동성 지수",
-        "value": "15.80"
+        "value": "15.53"
       }
     ]
   }

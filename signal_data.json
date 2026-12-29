@@ -88,23 +88,23 @@
     "prob": 46,
     "headline": "오늘 밤은 쉬어가요",
     "subtext": "SOXL 오를 확률 46% · 방향이 애매해요",
-    "status": "확정 · 05:32 업데이트",
+    "status": "확정 · 06:33 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",
-        "value": "-1.79%"
+        "value": "-1.85%"
       },
       {
         "name": "나스닥100 선물(NQ=F)",
-        "value": "-0.60%"
+        "value": "-0.64%"
       },
       {
         "name": "SOXX 14일 RSI",
-        "value": "58.1"
+        "value": "58.0"
       },
       {
         "name": "VIX 변동성 지수",
-        "value": "15.53"
+        "value": "15.55"
       }
     ]
   }

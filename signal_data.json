@@ -90,26 +90,26 @@
     "date": "2026-12-31",
     "date_label": "12월 31일 목요일 · 20:30 매수",
     "signal": "SOXS",
-    "prob": 45,
+    "prob": 44,
     "headline": "오늘은 인버스 숏 공략",
-    "subtext": "SOXL 오를 확률 45% · 하락 압력이 커요",
-    "status": "확정 · 03:33 업데이트",
+    "subtext": "SOXL 오를 확률 44% · 하락 압력이 커요",
+    "status": "확정 · 04:40 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",
-        "value": "-1.46%"
+        "value": "-2.20%"
       },
       {
         "name": "나스닥100 선물(NQ=F)",
-        "value": "-0.81%"
+        "value": "-1.04%"
       },
       {
         "name": "SOXX 14일 RSI",
-        "value": "52.4"
+        "value": "51.4"
       },
       {
         "name": "VIX 변동성 지수",
-        "value": "16.92"
+        "value": "17.28"
       }
     ]
   }

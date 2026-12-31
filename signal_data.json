@@ -95,26 +95,26 @@
     "date": "2027-01-01",
     "date_label": "1월 1일 금요일 · 20:30 매수",
     "signal": "REST",
-    "prob": 47,
+    "prob": 46,
     "headline": "오늘 밤은 쉬어가요",
-    "subtext": "SOXL 오를 확률 47% · 방향이 애매해요",
-    "status": "확정 · 00:14 업데이트",
+    "subtext": "SOXL 오를 확률 46% · 방향이 애매해요",
+    "status": "확정 · 00:38 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",
-        "value": "-0.60%"
+        "value": "-1.29%"
       },
       {
         "name": "나스닥100 선물(NQ=F)",
-        "value": "-0.43%"
+        "value": "-0.65%"
       },
       {
         "name": "SOXX 14일 RSI",
-        "value": "58.6"
+        "value": "57.5"
       },
       {
         "name": "VIX 변동성 지수",
-        "value": "17.45"
+        "value": "17.82"
       }
     ]
   }

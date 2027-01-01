@@ -89,16 +89,21 @@
       "signal": "SOXS",
       "pnl": null,
       "status": "진입"
+    },
+    "2027-01-02": {
+      "signal": "SOXS",
+      "pnl": 0,
+      "status": "진입"
     }
   },
   "today": {
-    "date": "2027-01-01",
-    "date_label": "1월 1일 금요일 · 20:30 매수",
+    "date": "2027-01-02",
+    "date_label": "1월 2일 토요일 · 20:30 매수",
     "signal": "SOXS",
     "prob": 43,
     "headline": "오늘은 인버스 숏 공략",
     "subtext": "SOXL 오를 확률 43% · 하락 압력이 커요",
-    "status": "확정 · 06:29 업데이트",
+    "status": "확정 · 00:16 업데이트",
     "factors": [
       {
         "name": "반도체 지수(SOXX) 전일 등락",
@@ -106,7 +111,7 @@
       },
       {
         "name": "나스닥100 선물(NQ=F)",
-        "value": "-1.14%"
+        "value": "-1.17%"
       },
       {
         "name": "SOXX 14일 RSI",
@@ -114,7 +119,7 @@
       },
       {
         "name": "VIX 변동성 지수",
-        "value": "17.67"
+        "value": "17.69"
       }
     ]
   }
